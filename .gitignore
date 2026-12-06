@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+seed*.txt
+*.sock
+wallet*.json

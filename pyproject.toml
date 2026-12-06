@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zwallet"
+version = "0.5.0"
+description = "Minimal offline EVM wallet for learning: BIP-39 -> BIP-32 -> address -> EIP-191 signatures"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "coincurve>=18",
+    "argon2-cffi>=23",
+    "cryptography>=41",
+]
+
+[project.scripts]
+zwallet = "zwallet.cli:main"
+
+[tool.setuptools]
+packages = ["zwallet"]
+
+[tool.setuptools.package-data]
+zwallet = ["wordlist/english.txt"]

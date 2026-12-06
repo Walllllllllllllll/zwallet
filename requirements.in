@@ -1,0 +1,5 @@
+# Runtime dependencies. Regenerate the lock with:
+#   pip-compile --generate-hashes --resolver=backtracking requirements.in
+coincurve>=18
+argon2-cffi>=23
+cryptography>=41
