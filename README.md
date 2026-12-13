@@ -187,6 +187,14 @@ balance: 0.000000068347972296 ETH (68347972296 wei)
 
 只记三条：**大额不进热钱包；明文种子永不上网/云/剪贴板/历史；签名前能看懂在签什么。**
 
+## 安全审查 / Security reviews
+
+可接聚焦的 EVM 钱包安全审查：密钥派生与 vault、签名/交易构造、授权预览、RPC 与外部签名器边界。交付可复现的 finding、复现步骤和修复建议；不做“零漏洞”承诺，也不替代正式第三方审计。
+
+- 作品集与报价：https://walllllllllllllll.github.io/zwallet/
+- 公开 42 项 checklist：https://walllllllllllllll.github.io/zwallet/checklist.html
+- 询价：https://github.com/Walllllllllllllll/zwallet/issues/new?title=Wallet%20security%20review%20inquiry
+
 ## 文件结构
 
 ```
