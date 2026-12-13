@@ -4,3 +4,10 @@ __pycache__/
 seed*.txt
 *.sock
 wallet*.json
+
+# Private income sprint workspace (plan, leads, personal financial target).
+# Keep this out of the public repo; back it up locally instead.
+docs/monetization/
+
+# Workspace-scoped ZCode hooks (local-only auto-continuation).
+.zcode/
