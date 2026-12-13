@@ -75,7 +75,7 @@
       border-radius: 4px; margin-top: 3px; background: rgba(94,234,212,.06);
     }
     .checklist strong { display: block; font-size: 15px; margin-bottom: 4px; }
-    .checklist span { display: block; color: var(--muted); font-size: 13.5px; }
+    .checklist li > div > span { display: block; color: var(--muted); font-size: 13.5px; }
     .tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; margin-left: 8px; vertical-align: 2px; }
     .tag.crit { color: #fca5a5; background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.25); }
     .tag.high { color: var(--amber); background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.25); }
@@ -86,12 +86,30 @@
       color: #d1d5db; font-size: 14px; margin: 20px 0;
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
+    .print-only { display: none; }
+    @media print {
+      .print-only { display: block; margin-top: 16px; font-size: 13px; color: #374151; }
+    }
     footer { padding: 28px 0 40px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
     footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     @media (max-width: 720px) {
       .nav-links { display: none; }
       .checklist li { grid-template-columns: 1fr; }
       .checklist .box { display: none; }
+    }
+    @media print {
+      :root {
+        --bg: #fff; --panel: #fff; --panel-2: #fff; --line: #d1d5db;
+        --text: #111827; --muted: #4b5563; --accent: #0f766e;
+      }
+      body { background: #fff; }
+      header, .cta, footer, .note { display: none; }
+      section { border-top: 1px solid #d1d5db; padding: 18px 0; }
+      .checklist li { background: #fff; border: 1px solid #d1d5db; break-inside: avoid; }
+      .checklist .box { border-color: #9ca3af; background: #fff; }
+      a { color: #0f766e; }
+      .hero { padding: 0 0 12px; }
+      h1 { font-size: 28px; }
     }
   </style>
 </head>
@@ -122,6 +140,7 @@
       </p>
       <div class="cta">
         <a class="btn primary" href="index.html#contact">Run this against my wallet</a>
+        <a class="btn" href="checklist.pdf">Download PDF</a>
         <a class="btn" href="index.html">Back to portfolio</a>
       </div>
     </div>
@@ -236,6 +255,11 @@
           <a class="btn primary" href="https://github.com/Walllllllllllllll/zwallet/issues/new?title=Wallet%20security%20review%20inquiry&body=Wallet%3A%0AScope%3A%0ATimeline%3A%0A">Open a review inquiry</a>
           <a class="btn" href="index.html">Back to portfolio</a>
         </div>
+        <p class="print-only">
+          Portfolio: https://walllllllllllllll.github.io/zwallet/ ·
+          Checklist: https://walllllllllllllll.github.io/zwallet/checklist.html ·
+          Inquiries: https://github.com/Walllllllllllllll/zwallet/issues/new?title=Wallet%20security%20review%20inquiry
+        </p>
       </div>
     </section>
   </main>
