@@ -65,6 +65,12 @@
     h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -.03em; margin: 0 0 8px; }
     .section-lede { color: var(--muted); max-width: 720px; margin: 0 0 20px; }
     .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .quick {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 24px;
+      margin: 0; padding-left: 22px; color: var(--muted); font-size: 14px;
+    }
+    .quick li { break-inside: avoid; }
+    .quick strong { color: var(--text); }
     .checklist li {
       background: linear-gradient(180deg, rgba(17,24,39,.85), rgba(15,23,42,.85));
       border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
@@ -96,6 +102,7 @@
       .nav-links { display: none; }
       .checklist li { grid-template-columns: 1fr; }
       .checklist .box { display: none; }
+      .quick { grid-template-columns: 1fr; }
     }
     @media print {
       :root {
@@ -119,6 +126,7 @@
       <div class="brand">zwallet<span>.security</span></div>
       <nav class="nav-links">
         <a href="index.html">Portfolio</a>
+        <a href="#quick">Quick 10</a>
         <a href="#keys">Keys</a>
         <a href="#signing">Signing</a>
         <a href="#approval">Approval</a>
@@ -144,6 +152,26 @@
         <a class="btn" href="index.html">Back to portfolio</a>
       </div>
     </div>
+
+    <section id="quick">
+      <div class="wrap">
+        <p class="kicker">Quick pass · 10 minutes</p>
+        <h2>If you only have 10 minutes, check these</h2>
+        <p class="section-lede">The highest-yield checks, in order. If any of these fails, stop and fix it before looking at the rest.</p>
+        <ol class="quick">
+          <li><strong>Seed never leaves.</strong> No mnemonic/private key in logs, analytics, crash reports, or remote config.</li>
+          <li><strong>KDF + AEAD are real.</strong> Argon2id/scrypt with a per-vault salt; AES-256-GCM or XChaCha20-Poly1305; unique nonce.</li>
+          <li><strong>Lock wipes keys.</strong> After lock, signing requires the password/biometric again.</li>
+          <li><strong>Chain ID is bound.</strong> The signature commits to the chain the user saw; no silent network switch.</li>
+          <li><strong>Sender is bound.</strong> Multisig/multichain: the transaction's actual sender equals the displayed account.</li>
+          <li><strong>All outputs are shown.</strong> Every recipient and amount, including unknown scripts and second outputs.</li>
+          <li><strong>Approvals are explicit.</strong> Unlimited/near-unlimited allowances are called out; spender and asset are visible.</li>
+          <li><strong>Typed data domain is verified.</strong> chainId, verifyingContract, and every field are displayed.</li>
+          <li><strong>Origin is full origin.</strong> Scheme + host + port, not hostname; no HTTP downgrade or port confusion.</li>
+          <li><strong>RPC is untrusted.</strong> Validate responses, verify the broadcast hash, and simulate before signing.</li>
+        </ol>
+      </div>
+    </section>
 
     <section id="keys">
       <div class="wrap">
