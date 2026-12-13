@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical 40-point security checklist for EVM wallets: key management, signing, approval UI, provider/origin isolation, supply chain, and testing.">
+  <title>EVM wallet security checklist — zwallet.security</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #111827;
+      --panel-2: #0f172a;
+      --line: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #5eead4;
+      --accent-2: #38bdf8;
+      --amber: #fbbf24;
+      --max: 980px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(900px 500px at 0% 10%, rgba(94,234,212,.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    ::selection { background: rgba(94,234,212,.25); }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(12px);
+      background: rgba(11,15,20,.72);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { font-weight: 700; letter-spacing: -.02em; }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 20px; font-size: 14px; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .hero { padding: 64px 0 32px; }
+    h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.08; letter-spacing: -.035em; margin: 0 0 16px; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lede { font-size: 18px; color: var(--muted); max-width: 760px; margin: 0 0 24px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 15px;
+      border: 1px solid var(--line); color: var(--text); background: var(--panel);
+    }
+    .btn:hover { text-decoration: none; border-color: #334155; }
+    .btn.primary { background: var(--accent); color: #042f2e; border-color: var(--accent); }
+    .btn.primary:hover { background: #7ff0dd; }
+    section { padding: 36px 0; border-top: 1px solid var(--line); }
+    .kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+    h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -.03em; margin: 0 0 8px; }
+    .section-lede { color: var(--muted); max-width: 720px; margin: 0 0 20px; }
+    .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .checklist li {
+      background: linear-gradient(180deg, rgba(17,24,39,.85), rgba(15,23,42,.85));
+      border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+      display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start;
+    }
+    .checklist .box {
+      width: 18px; height: 18px; border: 1px solid rgba(94,234,212,.45);
+      border-radius: 4px; margin-top: 3px; background: rgba(94,234,212,.06);
+    }
+    .checklist strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .checklist span { display: block; color: var(--muted); font-size: 13.5px; }
+    .tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; margin-left: 8px; vertical-align: 2px; }
+    .tag.crit { color: #fca5a5; background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.25); }
+    .tag.high { color: var(--amber); background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.25); }
+    .note {
+      border-left: 3px solid var(--amber);
+      background: rgba(251,191,36,.06);
+      padding: 14px 16px; border-radius: 0 10px 10px 0;
+      color: #d1d5db; font-size: 14px; margin: 20px 0;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
+    footer { padding: 28px 0 40px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .checklist li { grid-template-columns: 1fr; }
+      .checklist .box { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">zwallet<span>.security</span></div>
+      <nav class="nav-links">
+        <a href="index.html">Portfolio</a>
+        <a href="#keys">Keys</a>
+        <a href="#signing">Signing</a>
+        <a href="#approval">Approval</a>
+        <a href="#provider">Provider</a>
+        <a href="#testing">Testing</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <p class="kicker">Lead magnet · 40 checks</p>
+      <h1>EVM wallet security checklist <em>that finds real bugs.</em></h1>
+      <p class="lede">
+        A practical review checklist for self-custody EVM wallets: key management, transaction
+        construction, signing, approval UI, provider/origin isolation, supply chain, and testing.
+        Each item states what to verify and why it matters. Use it before a release, before a
+        bounty submission, or as a baseline for a paid review.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="index.html#contact">Run this against my wallet</a>
+        <a class="btn" href="index.html">Back to portfolio</a>
+      </div>
+    </div>
+
+    <section id="keys">
+      <div class="wrap">
+        <p class="kicker">01 · Key management &amp; vault</p>
+        <h2>Protect the seed before anything else</h2>
+        <p class="section-lede">Most wallet losses start with a key-management mistake, not a contract bug. Verify the KDF, AEAD, key separation, and lock behavior.</p>
+        <ul class="checklist">
+          <li><span class="box"></span><div><strong>Mnemonic never leaves the trusted boundary</strong><span>No seed in logs, analytics, crash reports, error messages, or remote config. Search the bundle and runtime logs for <span class="mono">mnemonic</span>, <span class="mono">seed</span>, <span class="mono">privateKey</span>, and the actual phrase during tests.</span></div></li>
+          <li><span class="box"></span><div><strong>BIP-39 checksum + optional passphrase</strong><span>Reject invalid checksums; do not silently truncate or normalize words; test the passphrase path separately; confirm the derived fingerprint matches the expected address.</span></div></li>
+          <li><span class="box"></span><div><strong>Memory-hard KDF with per-vault salt</strong><span>Argon2id with ≥32 MiB memory and tuned iterations, or scrypt with N=2^17, r=8, p=1. Salt ≥16 random bytes per vault; no global salt; no fast hash (SHA-256/MD5) for the password.</span></div></li>
+          <li><span class="box"></span><div><strong>AEAD with a unique nonce</strong><span>AES-256-GCM or XChaCha20-Poly1305. Never reuse a nonce; bind the ciphertext to the vault metadata; verify the tag in constant time; reject tampered ciphertext.</span></div></li>
+          <li><span class="box"></span><div><strong>Key separation</strong><span>Vault encryption key, state MAC key, and signing keys must be distinct. Do not use the same key for encryption and authentication or across chains/purposes.</span></div></li>
+          <li><span class="box"></span><div><strong>Lock wipes secrets</strong><span>On lock/sign-out: clear the in-memory mnemonic, derived keys, decrypted state, and session key. Verify the process cannot sign after lock without re-entering the password/biometric.</span></div></li>
+          <li><span class="box"></span><div><strong>Password change re-encrypts</strong><span>Changing the password must re-encrypt the vault with the new KDF output and invalidate the old key. Test that the old password fails after a restart, not only in the current session.</span></div></li>
+          <li><span class="box"></span><div><strong>Unlock is rate-limited</strong><span>Add a delay/backoff after failed attempts; do not leak whether the password or the vault is wrong; do not allow unlimited local brute force.</span></div></li>
+          <li><span class="box"></span><div><strong>Watch-only is separate from signing</strong><span>A watch-only/xpub import must not be able to sign. Verify the signing path requires a private key and rejects xpub-only accounts.</span></div></li>
+          <li><span class="box"></span><div><strong>Hardware wallet verifies on-device</strong><span>Display the full recipient and amount on the hardware screen; no blind signing; verify the change address; reject mismatched network/chain.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="signing">
+      <div class="wrap">
+        <p class="kicker">02 · Transaction construction &amp; signing</p>
+        <h2>Sign exactly what the user approved</h2>
+        <p class="section-lede">The signature must commit to the chain, recipient, amount, calldata, and fee the user saw. Test each field independently.</p>
+        <ul class="checklist">
+          <li><span class="box"></span><div><strong>Chain ID is bound and displayed</strong><span>EIP-155 chain ID in the signature; reject a transaction for a different chain; show the network in the approval; do not rely on the RPC's chain ID alone.</span></div></li>
+          <li><span class="box"></span><div><strong>EIP-1559 fees are explicit</strong><span>Show max fee and priority fee; cap gas; warn on fee spikes; do not let an RPC silently raise the fee after approval.</span></div></li>
+          <li><span class="box"></span><div><strong>Recipient is exact, not truncated-only</strong><span>Show the full checksummed address or a copyable full value; never rely on a middle-truncated string as the only identifier; warn on address-poisoning lookalikes.</span></div></li>
+          <li><span class="box"></span><div><strong>Amount uses asset decimals</strong><span>Convert base units with the token's decimals; show the symbol and fiat value; test tokens with 0/6/8/18 decimals; reject negative/overflow amounts.</span></div></li>
+          <li><span class="box"></span><div><strong>Calldata is decoded</strong><span>Show selector, contract address/name, function, and every argument. Warn on unknown selectors and on <span class="mono">delegatecall</span>/<span class="mono">approve</span>/<span class="mono">permit</span>.</span></div></li>
+          <li><span class="box"></span><div><strong>Unlimited approvals are called out</strong><span>Detect <span class="mono">type(uint256).max</span> and near-max values; show the spender and the asset; offer a revoke path; never hide the approval behind a collapsed section.</span></div></li>
+          <li><span class="box"></span><div><strong>Permit / order signatures show the full order</strong><span>EIP-2612 permit: owner, spender, value, nonce, deadline, domain. Seaport/0x order: offer, consideration, recipient, expiry, zone. Do not sign a hash without decoding it.</span></div></li>
+          <li><span class="box"></span><div><strong>EIP-712 domain is verified</strong><span>Check <span class="mono">name</span>, <span class="mono">version</span>, <span class="mono">chainId</span>, <span class="mono">verifyingContract</span>. Display every field, including nested structs and arrays; reject unknown types.</span></div></li>
+          <li><span class="box"></span><div><strong>ECDSA is canonical</strong><span>Enforce low-s; validate v; reject malleable signatures; do not sign an arbitrary 32-byte digest without a domain/prefix the user can understand.</span></div></li>
+          <li><span class="box"></span><div><strong>Broadcast hash is verified</strong><span>Compute <span class="mono">keccak256(signedRawTx)</span> and compare it with the RPC's returned hash. Do not report success on a mismatched or missing hash.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="approval">
+      <div class="wrap">
+        <p class="kicker">03 · Approval UI &amp; user deception</p>
+        <h2>The approval screen is part of the security boundary</h2>
+        <p class="section-lede">A correct signature over a misleading screen is still a loss. The default view must show every material field without requiring expansion.</p>
+        <ul class="checklist">
+          <li><span class="box"></span><div><strong>Default view shows recipient, amount, asset, chain, fee</strong><span>No critical field behind a collapsed "details" section. The confirm button must not be enabled while the material fields are hidden.</span></div></li>
+          <li><span class="box"></span><div><strong>Unknown / non-standard outputs are shown</strong><span>Do not silently drop outputs whose script cannot be rendered. Show the script hex or a clear "unknown output" row and its amount; include it in the total.</span></div></li>
+          <li><span class="box"></span><div><strong>Every output is listed, not just the first</strong><span>For PSBTs/multisig proposals, display all non-change outputs. Refuse to sign if the displayed set differs from the transaction's outputs.</span></div></li>
+          <li><span class="box"></span><div><strong>Contract calls show function + args</strong><span>Contract address, name, function, decoded args, value, and post-conditions. Warn when the ABI is unavailable; do not allow blind approval.</span></div></li>
+          <li><span class="box"></span><div><strong>Origin is the full origin</strong><span>Show scheme + host + port; warn on HTTP; do not truncate the origin; use the top-frame origin for iframes; no homograph/punycode confusion.</span></div></li>
+          <li><span class="box"></span><div><strong>Mutable transactions are flagged</strong><span>If any input uses a sighash other than ALL, show an "Uncertain" warning and explain that outputs/fees can change after signing.</span></div></li>
+          <li><span class="box"></span><div><strong>Multisig binds sender, chain, and destinations</strong><span>Show the vault address being spent, the chain, and every destination. Verify the proposal's raw sender equals the displayed vault; reject sender/chain substitution.</span></div></li>
+          <li><span class="box"></span><div><strong>No dark patterns</strong><span>Confirm is not pre-focused; reject is equally visible; no countdown pressure; no "recommended" framing for risky actions; accessible labels.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="provider">
+      <div class="wrap">
+        <p class="kicker">04 · Provider, RPC &amp; origin isolation</p>
+        <h2>Treat the page and the RPC as untrusted</h2>
+        <p class="section-lede">The provider is the wallet's public attack surface. Scope permissions to the full origin, validate RPC responses, and keep the content script isolated.</p>
+        <ul class="checklist">
+          <li><span class="box"></span><div><strong>Permissions are keyed by full origin</strong><span>Scheme + host + port, not hostname alone. A different port or an HTTP downgrade must not inherit a connection. Test <span class="mono">https://app.example.com</span> vs <span class="mono">http://app.example.com</span> vs <span class="mono">:8443</span>.</span></div></li>
+          <li><span class="box"></span><div><strong><span class="mono">eth_accounts</span> is empty until connected</strong><span>Do not leak addresses before the user approves a connection. The connection screen shows the origin and the accounts/permissions being granted.</span></div></li>
+          <li><span class="box"></span><div><strong>Chain switching is explicit</strong><span><span class="mono">wallet_switchEthereumChain</span> validates the chain ID, shows the network, and requires user approval; no silent switch during a signing request.</span></div></li>
+          <li><span class="box"></span><div><strong>RPC responses are validated</strong><span>Schema-check responses; cap size; set timeouts; do not trust <span class="mono">eth_feeHistory</span>, <span class="mono">eth_getTransactionByHash</span>, or <span class="mono">eth_call</span> blindly; handle reorgs.</span></div></li>
+          <li><span class="box"></span><div><strong>Content script is isolated</strong><span>No page script access to extension APIs; validate <span class="mono">postMessage</span> origin; do not inject page-controlled HTML; use a strict CSP; no remote code.</span></div></li>
+          <li><span class="box"></span><div><strong>Iframes are attributed correctly</strong><span>Use the frame's origin for permissions and show the top-frame origin; reject cross-origin frames that pretend to be the top frame.</span></div></li>
+          <li><span class="box"></span><div><strong>Phishing warnings</strong><span>Warn on HTTP, punycode/homographs, and mismatched origins; never auto-connect; do not remember a connection for a different scheme/port.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="testing">
+      <div class="wrap">
+        <p class="kicker">05 · Supply chain, testing &amp; verification</p>
+        <h2>Make the checks executable</h2>
+        <p class="section-lede">A checklist that depends on human memory decays. Turn each invariant into a test, a type, or a build check.</p>
+        <ul class="checklist">
+          <li><span class="box"></span><div><strong>Reproducible build + lockfile</strong><span>Pin dependencies; commit the lockfile; build from a clean checkout; compare the artifact hash; no postinstall scripts that fetch remote code.</span></div></li>
+          <li><span class="box"></span><div><strong>Dependency and secret review</strong><span>SBOM; audit critical CVEs; no seed/API keys in the bundle; no source maps with secrets in production; review extension permissions.</span></div></li>
+          <li><span class="box"></span><div><strong>Property tests for crypto and encoding</strong><span>KDF/AEAD round-trips; nonce uniqueness; RLP canonical encoding; EIP-155 chain ID; EIP-712 type hashing; low-s enforcement.</span></div></li>
+          <li><span class="box"></span><div><strong>Negative tests</strong><span>Wrong password; tampered ciphertext; wrong chain; wrong recipient; disallowed sighash; unknown output; unlimited approval; expired permit.</span></div></li>
+          <li><span class="box"></span><div><strong>E2E approval tests</strong><span>Connect, sign, reject, switch account, lock/unlock, hardware wallet. Assert the default screen shows every material field; assert the signed bytes match the displayed values.</span></div></li>
+          <li><span class="box"></span><div><strong>Differential tests</strong><span>Compare signatures/RLP/typed-data hashes against a reference library (<span class="mono">eth-account</span>, <span class="mono">viem</span>, <span class="mono">ethers</span>) over random inputs.</span></div></li>
+          <li><span class="box"></span><div><strong>Invariants</strong><span>No signature without an approval; no broadcast of an unapproved transaction; no key material in logs; no state change without a user gesture.</span></div></li>
+        </ul>
+        <div class="note">
+          <strong>How to use this:</strong> run the checklist against the current release, not the docs.
+          For each item, write the evidence (file, test, screenshot, or trace). If an item cannot be
+          verified, treat it as a finding until proven otherwise.
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <p class="kicker">Next step</p>
+        <h2>Want this run against your wallet?</h2>
+        <p class="section-lede">
+          I do focused reviews of EVM wallets, key management, signing flows, and approval UI.
+          Small scope, written findings, reproducible PoCs, and fix guidance. No email is published;
+          inquiries go through a GitHub issue.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/Walllllllllllllll/zwallet/issues/new?title=Wallet%20security%20review%20inquiry&body=Wallet%3A%0AScope%3A%0ATimeline%3A%0A">Open a review inquiry</a>
+          <a class="btn" href="index.html">Back to portfolio</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>zwallet.security — EVM wallet security reviews</span>
+      <span>Checklist v1 · 2026-12-14</span>
+    </div>
+  </footer>
+</body>
+</html>
